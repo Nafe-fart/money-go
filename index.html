@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>My Money Go</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--txt:#e8eefc;--mut:#8a98b5;--acc:#22c55e;--red:#ef4444;--blue:#3b82f6;--pink:#ec4899}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg)}
+  body{margin:0;color:var(--txt);font:16px/1.35 system-ui,-apple-system,Roboto,sans-serif;padding:calc(14px + env(safe-area-inset-top)) 14px 110px;user-select:none}
+  input,textarea{user-select:text}
+  h1{font-size:18px;margin:0}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .icon-btn{background:none;border:0;color:var(--mut);font-size:20px;padding:4px 6px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .stat small{color:var(--mut);font-size:11px;display:block}
+  .stat b{font-size:16px}
+  .banner{border-radius:12px;padding:8px 10px;font-size:13px;margin-bottom:10px;display:none}
+  .review{background:#3a2e0a;border:1px solid #a16207;color:#fde68a}
+  .offline{background:#1e293b;border:1px solid #475569;color:#cbd5e1}
+  .sec{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:16px 2px 8px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+  .seg button{border:0;background:none;color:var(--mut);padding:10px;border-radius:9px;font-weight:600;font-size:15px}
+  .seg button.on{background:var(--red);color:#fff}
+  .seg button.on.inc{background:var(--acc)}
+  .amt{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin-top:10px}
+  .amt span{font-size:26px;color:var(--mut);margin-right:6px}
+  .amt input{flex:1;background:none;border:0;color:var(--txt);font-size:36px;font-weight:700;width:100%;outline:none;padding:6px 0}
+  .quick{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+  .quick button{flex:0 0 auto}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip,.quick button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 13px;font-size:14px}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .chip.on.sayang{background:var(--pink);border-color:var(--pink)}
+  .fav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fav button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:10px;text-align:left}
+  .fav button small{color:var(--mut);display:block;font-size:11px}
+  input.t,textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font-size:16px;outline:none;font-family:inherit}
+  textarea{min-height:56px;resize:vertical}
+  .save{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
+  .save button{border:0;border-radius:16px;font-size:17px;font-weight:700;padding:16px}
+  #saveBtn{flex:1;background:var(--acc);color:#04210f}
+  #saveBtn:disabled{opacity:.5}
+  #undoBtn{background:var(--card);color:var(--txt);border:1px solid var(--line)}
+  .list div{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+  .list small{color:var(--mut)}
+  .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);background:#052e16;border:1px solid var(--acc);color:#bbf7d0;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9;max-width:90%}
+  .toast.err{background:#450a0a;border-color:var(--red);color:#fecaca}
+  details summary{color:var(--mut);font-size:13px;margin:14px 2px 6px}
+  .setup{display:none}
+  .setup p{color:var(--mut);font-size:14px}
+  .setup label{display:block;color:var(--mut);font-size:12px;margin:14px 2px 6px}
+  .btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;background:var(--acc);color:#04210f;margin-top:16px}
+  .btn.ghost{background:var(--card);color:var(--txt);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- First-run / settings screen -->
+<div class="setup" id="setup">
+  <div class="top"><h1>💸 My Money Go — Setup</h1></div>
+  <p>Paste your Apps Script web app URL (ends in <b>/exec</b>) and your token. They're saved only on this phone.</p>
+  <label>Web app URL</label>
+  <input class="t" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <label>Token</label>
+  <input class="t" id="cfgTok" placeholder="your secret code" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button class="btn" id="cfgSave">Connect</button>
+  <button class="btn ghost" id="cfgCancel" style="display:none">Cancel</button>
+</div>
+
+<!-- Main screen -->
+<div id="main" style="display:none">
+  <div class="top"><h1>💸 My Money Go</h1><button class="icon-btn" id="gear" aria-label="Settings">⚙︎</button></div>
+
+  <div class="stats">
+    <div class="stat"><small>Today</small><b id="sToday">–</b></div>
+    <div class="stat"><small>This month</small><b id="sMonth">–</b></div>
+    <div class="stat"><small>Income</small><b id="sInc">–</b></div>
+  </div>
+  <div class="banner offline" id="offline"></div>
+  <div class="banner review" id="review"></div>
+
+  <div class="sec" id="favSec" style="display:none">⚡ One-tap (your usuals)</div>
+  <div class="fav" id="fav"></div>
+
+  <div class="sec">New entry</div>
+  <div class="seg"><button id="tExp" class="on">Expense</button><button id="tInc">Income</button></div>
+
+  <div class="amt"><span>RM</span><input id="amount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+  <div class="quick" id="quickAmt"></div>
+
+  <div class="sec">Category</div>
+  <div class="chips" id="cats"></div>
+
+  <div class="sec">Paid with</div>
+  <div class="chips" id="methods"></div>
+
+  <div class="sec">Item</div>
+  <input class="t" id="item" placeholder="e.g. nasi ayam" autocomplete="off">
+
+  <details>
+    <summary>Date & notes</summary>
+    <input class="t" id="date" type="date">
+    <div style="height:8px"></div>
+    <textarea id="notes" placeholder="Notes (optional)"></textarea>
+  </details>
+
+  <div class="sec">Latest</div>
+  <div class="list" id="recent"><small>Loading…</small></div>
+
+  <div class="save"><button id="undoBtn" title="Undo last">↩︎</button><button id="saveBtn">Save</button></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const DEFAULT_CFG = {
+  expenseCats:['Food & Beverage','Tools','Sayang','Other'],
+  incomeCats:['Elaun/Biasiswa','Duit masuk lain'],
+  methods:['Cash','BSN','TNG eWallet','Ryt Bank']
+};
+let conn = LS.get('mmg.conn', null);            // {url, token}
+let cfg  = LS.get('mmg.cfg', DEFAULT_CFG);      // categories etc. from the sheet
+let queue = LS.get('mmg.queue', []);            // entries saved while offline
+const st = { type:'Expense', category:'', method: LS.get('mmg.lastMethod','Cash') };
+const RM = n => 'RM' + Number(n||0).toFixed(2);
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+function toast(msg, err){ const t=$('toast'); t.textContent=msg; t.className='toast'+(err?' err':''); t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2400); }
+
+/* ---------- talking to Apps Script ---------- */
+async function api(body){
+  // text/plain body = no CORS preflight; Apps Script answers via a redirect that allows any origin
+  const r = await fetch(conn.url, { method:'POST', body: JSON.stringify(Object.assign({k:conn.token}, body)) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Failed');
+  return j;
+}
+async function loadStats(){
+  const r = await fetch(conn.url + '?api=stats&k=' + encodeURIComponent(conn.token));
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Failed');
+  if (j.config){ cfg = j.config; LS.set('mmg.cfg', cfg); }
+  return j.stats;
+}
+
+/* ---------- setup screen ---------- */
+function showSetup(first){
+  $('setup').style.display='block'; $('main').style.display='none';
+  $('cfgUrl').value = conn ? conn.url : ''; $('cfgTok').value = conn ? conn.token : '';
+  $('cfgCancel').style.display = first ? 'none' : 'block';
+}
+$('cfgSave').onclick = async () => {
+  const url = $('cfgUrl').value.trim().split('?')[0], token = $('cfgTok').value.trim();
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) return toast('URL must start with https://script.google.com and end with /exec', true);
+  if (!token) return toast('Enter your token', true);
+  const old = conn; conn = {url, token};
+  $('cfgSave').disabled = true;
+  try { const s = await loadStats(); LS.set('mmg.conn', conn); showMain(); render(s); toast('✅ Connected'); }
+  catch(e){ conn = old; toast('Could not connect: ' + e.message, true); }
+  $('cfgSave').disabled = false;
+};
+$('cfgCancel').onclick = () => showMain();
+$('gear').onclick = () => showSetup(false);
+
+/* ---------- main screen ---------- */
+function chips(el, list, key){
+  el.innerHTML='';
+  list.forEach(v=>{ const b=document.createElement('button');
+    b.className='chip'+(st[key]===v?' on':'')+(v==='Sayang'?' sayang':''); b.textContent=(v==='Sayang'?'❤️ ':'')+v;
+    b.onclick=()=>{ st[key]=v; if(key==='method') LS.set('mmg.lastMethod', v); chips(el,list,key); if(key==='category') $('amount').focus(); };
+    el.appendChild(b); });
+}
+function setType(t){
+  st.type=t; $('tExp').className=t==='Expense'?'on':''; $('tInc').className=t==='Income'?'on inc':'';
+  const list=t==='Income'?cfg.incomeCats:cfg.expenseCats; if(list.indexOf(st.category)<0) st.category='';
+  chips($('cats'),list,'category');
+}
+$('tExp').onclick=()=>setType('Expense'); $('tInc').onclick=()=>setType('Income');
+
+[1,2,5,10,20,50].forEach(v=>{ const b=document.createElement('button'); b.textContent='+'+v;
+  b.onclick=()=>{ const a=parseFloat($('amount').value)||0; $('amount').value=String(+(a+v).toFixed(2)); }; $('quickAmt').appendChild(b); });
+{ const c=document.createElement('button'); c.textContent='Clear'; c.onclick=()=>$('amount').value=''; $('quickAmt').appendChild(c); }
+
+function render(s){
+  if(!s) return;
+  LS.set('mmg.stats', s);
+  $('sToday').textContent=RM(s.todaySpent); $('sMonth').textContent=RM(s.monthSpent); $('sInc').textContent=RM(s.monthIncome);
+  const rv=$('review'); if(s.toReview>0){ rv.style.display='block'; rv.textContent='🟡 '+s.toReview+' auto-logged payment(s) need a category — fix the yellow rows in the sheet.'; } else rv.style.display='none';
+  const f=$('fav'); f.innerHTML=''; $('favSec').style.display=(s.favourites||[]).length?'block':'none';
+  (s.favourites||[]).forEach(x=>{ const b=document.createElement('button');
+    b.innerHTML='<small>'+esc(x.category)+' · '+esc(x.method||'')+'</small><b>'+esc(x.item)+'</b> '+RM(x.amount);
+    b.onclick=()=>{ if(confirm('Log '+x.item+' '+RM(x.amount)+'?')) send({type:'Expense',category:x.category,item:x.item,amount:x.amount,method:x.method,date:today(),notes:''}); };
+    f.appendChild(b); });
+  $('recent').innerHTML = (s.recent||[]).length ? s.recent.map(r=>'<div><span>'+esc(r.item||r.category)+' <small>'+esc(r.date)+' · '+esc(r.category)+(String(r.source).indexOf('Auto')===0?' · 🏦 auto':'')+'</small></span><b style="color:'+(r.type==='Income'?'var(--acc)':'var(--txt)')+'">'+(r.type==='Income'?'+':'-')+RM(r.amount)+'</b></div>').join('') : '<small>No entries yet.</small>';
+}
+function renderQueue(){
+  const o=$('offline');
+  if(queue.length){ o.style.display='block'; o.textContent='📴 '+queue.length+' entry(s) saved on this phone — will send when you\'re online.'; }
+  else o.style.display='none';
+}
+
+function collect(){
+  return { type:st.type, category:st.category, method:st.method, amount:$('amount').value,
+           item:$('item').value.trim(), date:$('date').value||today(), notes:$('notes').value.trim() };
+}
+function clearForm(){ $('amount').value=''; $('item').value=''; $('notes').value=''; $('date').value=today(); }
+
+async function send(e){
+  $('saveBtn').disabled=true;
+  try {
+    const j = await api(Object.assign({action:'add', source:'App'}, e));
+    render(j.stats); toast('✅ Saved '+RM(e.amount)+(e.item?' · '+e.item:'')); clearForm();
+  } catch(err){
+    if (!navigator.onLine || err instanceof TypeError){   // network problem → keep it on the phone
+      queue.push(e); LS.set('mmg.queue', queue); renderQueue(); clearForm();
+      toast('📴 Offline — saved on phone, will send later');
+    } else toast(err.message, true);
+  }
+  $('saveBtn').disabled=false;
+}
+async function flushQueue(){
+  if(!queue.length || !conn) return;
+  const left=[];
+  for (const e of queue){ try{ await api(Object.assign({action:'add', source:'App (offline)'}, e)); }catch(err){ left.push(e); } }
+  const sent = queue.length-left.length; queue=left; LS.set('mmg.queue', queue); renderQueue();
+  if(sent){ toast('📤 Sent '+sent+' offline entry(s)'); refresh(); }
+}
+async function refresh(){ try{ render(await loadStats()); setType(st.type); chips($('methods'),cfg.methods,'method'); }catch(e){} }
+
+$('saveBtn').onclick=()=>{
+  const e=collect();
+  if(!(parseFloat(e.amount)>0)) return toast('Enter an amount',true);
+  if(!e.category) return toast('Pick a category',true);
+  send(e);
+};
+$('undoBtn').onclick=async()=>{
+  if(!confirm('Delete the last entry in the sheet?')) return;
+  try{ const j=await api({action:'undo'}); render(j.stats); toast('↩︎ Last entry removed'); }catch(e){ toast(e.message,true); }
+};
+window.addEventListener('online', flushQueue);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ flushQueue(); refresh(); } });
+
+function showMain(){
+  $('setup').style.display='none'; $('main').style.display='block';
+  // Shortcuts: ?cat=Food%20%26%20Beverage&amt=12&item=nasi%20ayam&method=Cash&type=Income
+  const P=new URLSearchParams(location.search);
+  setType(P.get('type')==='Income'?'Income':'Expense');
+  if(P.get('cat')){ st.category=P.get('cat'); setType(st.type); }
+  if(P.get('method')){ st.method=P.get('method'); }
+  chips($('methods'),cfg.methods,'method');
+  if(P.get('amt')) $('amount').value=P.get('amt');
+  if(P.get('item')) $('item').value=P.get('item');
+  $('date').value=today();
+  render(LS.get('mmg.stats', null)); renderQueue();
+  if(P.get('cat')) setTimeout(()=>$('amount').focus(), 250);
+  refresh(); flushQueue();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if (conn) showMain(); else showSetup(true);
+</script>
+</body>
+</html>
