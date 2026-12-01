@@ -1,7 +1,7 @@
 {
-  "name": "My Money Go",
+  "name": "Money Go — Spending Tracker",
   "short_name": "Money Go",
-  "description": "Quick money tracker for BSN, TNG and Ryt",
+  "description": "Track your spending in seconds. Your data stays on your phone.",
   "start_url": "./",
   "scope": "./",
   "id": "./",
@@ -9,15 +9,20 @@
   "orientation": "portrait",
   "background_color": "#0b1220",
   "theme_color": "#0b1220",
+  "categories": ["finance", "productivity"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Food & Beverage", "short_name": "Food", "url": "./?cat=Food%20%26%20Beverage", "icons": [{ "src": "sc-food.png", "sizes": "96x96" }] },
-    { "name": "Tools", "short_name": "Tools", "url": "./?cat=Tools", "icons": [{ "src": "sc-tools.png", "sizes": "96x96" }] },
-    { "name": "Sayang", "short_name": "Sayang", "url": "./?cat=Sayang", "icons": [{ "src": "sc-sayang.png", "sizes": "96x96" }] },
-    { "name": "Cash expense", "short_name": "Cash", "url": "./?method=Cash", "icons": [{ "src": "sc-cash.png", "sizes": "96x96" }] }
-  ]
+    { "name": "Add spending", "short_name": "Add", "url": "./?tab=add", "icons": [{ "src": "sc-cash.png", "sizes": "96x96" }] },
+    { "name": "History", "short_name": "History", "url": "./?tab=history", "icons": [{ "src": "sc-tools.png", "sizes": "96x96" }] },
+    { "name": "Summary", "short_name": "Summary", "url": "./?tab=summary", "icons": [{ "src": "sc-food.png", "sizes": "96x96" }] }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": { "title": "t", "text": "n" }
+  }
 }

@@ -1,5 +1,5 @@
-// My Money Go service worker: lets the app open instantly and offline.
-const CACHE = 'mmg-v1';
+// Money Go service worker: lets the app open instantly and offline.
+const CACHE = 'moneygo-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
